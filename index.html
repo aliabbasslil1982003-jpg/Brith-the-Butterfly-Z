@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عيد ميلاد سعيد زينب 💜</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            /* خلفية فضاء كوني متدرجة الألوان */
+            background: radial-gradient(ellipse at bottom, #1b0c36 0%, #05020a 100%);
+            font-family: 'Cairo', sans-serif;
+        }
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        #space { 
+            z-index: 1; 
+        }
+        #hearts {
+            z-index: 2;
+            /* تأثير الانتقال للضبابية */
+            transition: filter 2.5s ease-in-out, opacity 2.5s ease-in-out;
+        }
+        #message-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 3;
+            text-align: center;
+            opacity: 0;
+            /* تأثير ظهور النص النهائي */
+            transition: opacity 3s ease-in-out;
+            pointer-events: none;
+            width: 100%;
+        }
+        .message {
+            font-size: 5vw;
+            color: #ffffff;
+            text-shadow: 0 0 15px #e056fd, 0 0 30px #be2edd, 0 0 45px #8c7ae6;
+        }
+        /* حركة طفو خفيفة للنص */
+        @keyframes floatText {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+        .float-anim {
+            animation: floatText 4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="space"></canvas>
+    <canvas id="hearts"></canvas>
+    
+    <div id="message-container">
+        <div class="message float-anim">كل عامٍ وأنتِ بخير 💜</div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. برمجة الفضاء الكوني (النجوم المتحركة)
+        // ==========================================
+        const spaceCanvas = document.getElementById('space');
+        const spaceCtx = spaceCanvas.getContext('2d');
+        let w = spaceCanvas.width = window.innerWidth;
+        let h = spaceCanvas.height = window.innerHeight;
+
+        // تحديث الأبعاد عند تغيير حجم النافذة
+        window.addEventListener('resize', () => {
+            w = spaceCanvas.width = window.innerWidth;
+            h = spaceCanvas.height = window.innerHeight;
+            initParticles(); // إعادة رسم الاسم ليتناسب مع الحجم الجديد
+        });
+
+        const stars = [];
+        for (let i = 0; i < 350; i++) {
+            stars.push({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                r: Math.random() * 1.5,
+                speed: Math.random() * 0.4 + 0.1,
+                alpha: Math.random()
+            });
+        }
+
+        function drawSpace() {
+            spaceCtx.clearRect(0, 0, w, h);
+            stars.forEach(star => {
+                star.y -= star.speed; // حركة النجوم للأعلى
+                if (star.y < 0) star.y = h;
+                spaceCtx.fillStyle = `rgba(255, 255, 255, ${star.alpha})`;
+                spaceCtx.beginPath();
+                spaceCtx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+                spaceCtx.fill();
+            });
+            requestAnimationFrame(drawSpace);
+        }
+        drawSpace();
+
+        // ==========================================
+        // 2. برمجة القلوب لتكوين اسم "زينب"
+        // ==========================================
+        const heartsCanvas = document.getElementById('hearts');
+        const heartsCtx = heartsCanvas.getContext('2d');
+        heartsCanvas.width = w;
+        heartsCanvas.height = h;
+
+        let particles = [];
+        let animationStarted = false;
+
+        function initParticles() {
+            particles = [];
+            // استخدام لوحة رسم مخفية لقراءة بيكسلات النص
+            const offCanvas = document.createElement('canvas');
+            const offCtx = offCanvas.getContext('2d');
+            offCanvas.width = w;
+            offCanvas.height = h;
+
+            // كتابة الاسم لمعرفة الإحداثيات
+            const fontSize = Math.min(w * 0.25, 300); 
+            offCtx.font = `bold ${fontSize}px 'Cairo', sans-serif`;
+            offCtx.fillStyle = 'white';
+            offCtx.textAlign = 'center';
+            offCtx.textBaseline = 'middle';
+            offCtx.fillText('زينب', w / 2, h / 2);
+
+            const data = offCtx.getImageData(0, 0, w, h).data;
+            const gap = 16; // المسافة بين القلوب (كلما قلت زادت الكثافة)
+
+            for (let y = 0; y < h; y += gap) {
+                for (let x = 0; x < w; x += gap) {
+                    const alpha = data[(y * w + x) * 4 + 3];
+                    if (alpha > 128) { // إذا كان البيكسل جزءاً من النص
+                        particles.push({
+                            x: Math.random() * w, // البداية من مكان عشوائي (يضيف طابع 3D)
+                            y: Math.random() * h, 
+                            tx: x, // الهدف X (موقع الحرف)
+                            ty: y, // الهدف Y (موقع الحرف)
+                            speed: Math.random() * 0.03 + 0.015, // سرعات متفاوتة
+                            size: Math.random() * 12 + 10 // أحجام مختلفة للقلوب
+                        });
+                    }
+                }
+            }
+        }
+
+        function animateHearts() {
+            heartsCtx.clearRect(0, 0, w, h);
+            if (animationStarted) {
+                particles.forEach(p => {
+                    // تحريك القلوب بانسيابية نحو أماكنها في الاسم
+                    p.x += (p.tx - p.x) * p.speed;
+                    p.y += (p.ty - p.y) * p.speed;
+                    
+                    heartsCtx.font = `${p.size}px Arial`;
+                    heartsCtx.fillText('💜', p.x, p.y);
+                });
+            }
+            requestAnimationFrame(animateHearts);
+        }
+
+        initParticles();
+        animateHearts();
+
+        // ==========================================
+        // 3. التوقيت الزمني للأحداث (Timers)
+        // ==========================================
+        
+        // الحدث الأول: بدء تشكل القلوب بعد مرور ثانيتين
+        setTimeout(() => {
+            animationStarted = true;
+        }, 2000);
+
+        // الحدث الثاني: جعل القلوب ضبابية بعد 8 ثوانٍ 
+        setTimeout(() => {
+            heartsCanvas.style.filter = 'blur(10px)';
+            heartsCanvas.style.opacity = '0.4';
+        }, 8000);
+
+        
+        setTimeout(() => {
+            document.getElementById('message-container').style.opacity = '1';
+        }, 9500);
+
+    </script>
+</body>
+</html>
